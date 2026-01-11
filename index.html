@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Keuangan & ERP Terpadu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+                z-index: 9999;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+<div id="login-screen" class="fixed inset-0 bg-slate-900 z-[100] flex items-center justify-center">
+    <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md mx-4">
+        <div class="text-center mb-8">
+            <div class="bg-yellow-400 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <i class="fas fa-lock text-3xl text-slate-800"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800">CikalERP</h2>
+            <p class="text-gray-500 mt-2">Silakan masuk ke akun Anda</p>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Username</label>
+                <input type="text" id="username" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="Masukkan username">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Password</label>
+                <input type="password" id="password" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="••••••••">
+            </div>
+            <button onclick="prosesLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg transform active:scale-95 transition">
+                Masuk ke Sistem
+            </button>
+        </div>
+        <p class="text-center text-xs text-gray-400 mt-6">Akses Demo: admin / 1234</p>
+    </div>
+</div>
+    <!-- Wrapper -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-800 text-white flex-shrink-0 hidden md:flex flex-col transition-all duration-300" id="sidebar">
+            <div class="p-4 border-b border-slate-700 flex items-center justify-between">
+                <span class="text-xl font-bold"><i class="fas fa-coins text-yellow-400 mr-2"></i>CikalERP</span>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul class="space-y-1">
+                    <li><button onclick="nav('dashboard')" class="w-full text-left px-6 py-3 hover:bg-slate-700 focus:bg-slate-700"><i class="fas fa-chart-line w-6"></i> Dashboard</button></li>
+                    
+                    <li class="px-6 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Master Data</li>
+                    <li><button onclick="nav('items')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-box w-6"></i> Barang & Jasa</button></li>
+                    <li><button onclick="nav('suppliers')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-truck w-6"></i> Supplier</button></li>
+                    <li><button onclick="nav('customers')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-users w-6"></i> Pelanggan & Mesin</button></li>
+                    <li><button onclick="nav('employees')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-id-card w-6"></i> Karyawan</button></li>
+
+                    <li class="px-6 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Transaksi & Stok</li>
+                    <li><button onclick="nav('inventory')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-warehouse w-6"></i> Inventori</button></li>
+                    <li><button onclick="nav('purchase')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-shopping-cart w-6"></i> Pembelian</button></li>
+                    <li><button onclick="nav('sales')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-cash-register w-6"></i> Penjualan</button></li>
+
+                    <li class="px-6 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Produksi & Layanan</li>
+                    <li><button onclick="nav('manufacturing')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-industry w-6"></i> Manufaktur</button></li>
+                    <li><button onclick="nav('projects')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-project-diagram w-6"></i> Manajemen Proyek</button></li>
+                    <li><button onclick="nav('hvac_service')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-tools w-6"></i> Layanan HVAC</button></li>
+                    <li><button onclick="nav('service_schedule')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-calendar-alt w-6"></i> Jadwal Service</button></li>
+
+                    <li class="px-6 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Laporan & Admin</li>
+                    <li><button onclick="nav('reports')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-file-invoice-dollar w-6"></i> Laporan Keuangan</button></li>
+                    <li><button onclick="nav('profile')" class="w-full text-left px-6 py-2 hover:bg-slate-700"><i class="fas fa-user-cog w-6"></i> Profil & Admin</button></li>
+                </ul>
+            </nav>
+		<li class="mt-auto border-t border-slate-700 pt-2"><button onclick="prosesLogout()" class="w-full text-left px-6 py-4 text-red-400 hover:bg-red-500 hover:text-white transition-all">
+		<i class="fas fa-sign-out-alt w-6"></i> Keluar (Logout)</button></li>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white shadow-sm h-16 flex items-center justify-between px-6 z-10">
+                <div class="flex items-center">
+                    <button onclick="toggleSidebar()" class="text-gray-500 focus:outline-none md:hidden mr-4">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="page-title" class="text-xl font-semibold text-gray-700">Dashboard</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="user-display" class="text-sm font-medium text-gray-600">Admin</span>
+                    <div class="h-8 w-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">A</div>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <div class="flex-1 overflow-y-auto p-6" id="main-container">
+                <!-- Dynamic Content Will Be Injected Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden Print Area -->
+    <div id="print-area" class="hidden"></div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-lg mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 id="modal-title" class="text-lg font-medium text-gray-900">Judul Modal</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-500"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6" id="modal-content">
+                <!-- Form Content -->
+            </div>
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3" id="modal-actions">
+                <!-- Buttons -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA STATE (LOCAL STORAGE) ---
+        const DB_KEY = 'ERP_DATA_V1';
+        let db = {
+            items: [],
+            suppliers: [],
+            customers: [],
+            employees: [],
+            transactions: [], // {id, type: 'buy'|'sell', date, supplierId/customerId, items: [{id, qty, price}], total, paid: bool, docType: 'invoice'}
+            manufacturing: [],
+            projects: [], // {id, name, date, items: [{name, qty, price}], totalCost}
+            hvac_services: [],
+            schedules: [],
+            user: { name: 'Administrator', company: 'Perusahaan Saya', address: 'Jl. Bisnis No. 1' }
+        };
+
+        // --- UTILITIES ---
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        const generateId = () => Date.now().toString(36) + Math.random().toString(36).substr(2);
+
+        const saveData = () => {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            console.log('Data disimpan');
+        }
+
+        const loadData = () => {
+            const stored = localStorage.getItem(DB_KEY);
+            if (stored) db = JSON.parse(stored);
+        }
+
+        const toggleSidebar = () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('absolute');
+            sidebar.classList.toggle('z-50');
+            sidebar.classList.toggle('h-full');
+        }
+
+        // --- MODAL SYSTEM ---
+        const openModal = (title, htmlContent, actionHtml) => {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-content').innerHTML = htmlContent;
+            document.getElementById('modal-actions').innerHTML = actionHtml;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+        const closeModal = () => {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        // --- NAVIGATION & VIEWS ---
+        const nav = (module) => {
+            const container = document.getElementById('main-container');
+            const title = document.getElementById('page-title');
+            container.innerHTML = '';
+            
+            // Highlight active menu (simple logic)
+            // Render Module
+            switch(module) {
+                case 'dashboard':
+                    title.innerText = 'Dashboard Ringkasan';
+                    renderDashboard(container);
+                    break;
+                case 'items':
+                    title.innerText = 'Master Data Barang & Jasa';
+                    renderItems(container);
+                    break;
+                case 'suppliers':
+                    title.innerText = 'Master Data Supplier';
+                    renderSuppliers(container);
+                    break;
+                case 'customers':
+                    title.innerText = 'Master Pelanggan & Aset Mesin';
+                    renderCustomers(container);
+                    break;
+                case 'employees':
+                    title.innerText = 'Master Karyawan';
+                    renderEmployees(container);
+                    break;
+                case 'inventory':
+                    title.innerText = 'Inventori & Stok Gudang';
+                    renderInventory(container);
+                    break;
+                case 'purchase':
+                    title.innerText = 'Transaksi Pembelian';
+                    renderTransaction(container, 'buy');
+                    break;
+                case 'sales':
+                    title.innerText = 'Transaksi Penjualan';
+                    renderTransaction(container, 'sell');
+                    break;
+                case 'manufacturing':
+                    title.innerText = 'Modul Manufaktur (Produksi)';
+                    renderManufacturing(container);
+                    break;
+                case 'projects':
+                    title.innerText = 'Manajemen Proyek';
+                    renderProjects(container);
+                    break;
+                case 'hvac_service':
+                    title.innerText = 'Layanan Service HVAC';
+                    renderHVAC(container);
+                    break;
+                case 'service_schedule':
+                    title.innerText = 'Jadwal Service';
+                    renderSchedule(container);
+                    break;
+                case 'reports':
+                    title.innerText = 'Laporan Keuangan';
+                    renderReports(container);
+                    break;
+                case 'profile':
+                    title.innerText = 'Profil & Pengaturan';
+                    renderProfile(container);
+                    break;
+            }
+        }
+
+        // --- MODULE RENDERERS ---
+
+        // 1. DASHBOARD
+        const renderDashboard = (container) => {
+            const totalSales = db.transactions.filter(t => t.type === 'sell').reduce((sum, t) => sum + t.total, 0);
+            const totalPurchase = db.transactions.filter(t => t.type === 'buy').reduce((sum, t) => sum + t.total, 0);
+            const profit = totalSales - totalPurchase; // Simplistic
+            const pendingPay = db.transactions.filter(t => !t.paid).length;
+            const activeProjects = db.projects ? db.projects.length : 0;
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                        <p class="text-sm text-gray-500">Total Penjualan</p>
+                        <p class="text-2xl font-bold">${formatRupiah(totalSales)}</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+                        <p class="text-sm text-gray-500">Total Pembelian</p>
+                        <p class="text-2xl font-bold">${formatRupiah(totalPurchase)}</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                        <p class="text-sm text-gray-500">Laba Kotor (Cashflow)</p>
+                        <p class="text-2xl font-bold">${formatRupiah(profit)}</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-500">
+                        <p class="text-sm text-gray-500">Proyek Tersimpan</p>
+                        <p class="text-2xl font-bold">${activeProjects}</p>
+                    </div>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-lg border border-blue-100">
+                    <h3 class="font-bold text-lg mb-2">Selamat Datang di Sistem Keuangan</h3>
+                    <p>Gunakan menu di sebelah kiri untuk mengelola data master, transaksi, proyek dan laporan.</p>
+                </div>
+            `;
+        }
+
+        // 2. ITEMS (BARANG & JASA)
+        const renderItems = (container) => {
+            const renderTable = () => {
+                const tbody = db.items.map((item, idx) => {
+                    const margin = item.buyPrice > 0 ? ((item.sellPrice - item.buyPrice)/item.buyPrice * 100).toFixed(1) : 0;
+                    return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-2">${item.code}</td>
+                        <td class="px-4 py-2">${item.name}</td>
+                        <td class="px-4 py-2">${item.category}</td>
+                        <td class="px-4 py-2 text-right">${formatRupiah(item.buyPrice)}</td>
+                        <td class="px-4 py-2 text-right">${formatRupiah(item.sellPrice)}</td>
+                        <td class="px-4 py-2 text-center text-green-600 font-bold">${margin}%</td>
+                        <td class="px-4 py-2 text-center">
+                            <button onclick="deleteItem('${item.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="flex justify-between mb-4">
+                        <h3 class="text-lg font-bold">Daftar Barang & Jasa</h3>
+                        <button onclick="modalAddItem()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"><i class="fas fa-plus"></i> Tambah Item</button>
+                    </div>
+                    <div class="bg-white rounded shadow overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-gray-100 uppercase text-xs">
+                                <tr>
+                                    <th class="px-4 py-3">Kode</th>
+                                    <th class="px-4 py-3">Nama</th>
+                                    <th class="px-4 py-3">Kategori</th>
+                                    <th class="px-4 py-3 text-right">Harga Beli</th>
+                                    <th class="px-4 py-3 text-right">Harga Jual</th>
+                                    <th class="px-4 py-3 text-center">Margin</th>
+                                    <th class="px-4 py-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tbody || '<tr><td colspan="7" class="text-center py-4">Belum ada data</td></tr>'}</tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            renderTable();
+        }
+
+        const modalAddItem = () => {
+            const html = `
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="text" id="i_code" placeholder="Kode Barang" class="border p-2 rounded w-full">
+                    <input type="text" id="i_category" placeholder="Kategori" class="border p-2 rounded w-full">
+                </div>
+                <input type="text" id="i_name" placeholder="Nama Barang/Jasa" class="border p-2 rounded w-full mt-2">
+                <div class="grid grid-cols-2 gap-4 mt-2">
+                    <input type="number" id="i_buy" placeholder="Harga Beli" class="border p-2 rounded w-full">
+                    <input type="number" id="i_sell" placeholder="Harga Jual" class="border p-2 rounded w-full">
+                </div>
+            `;
+            const action = `<button onclick="saveItem()" class="bg-blue-600 text-white px-4 py-2 rounded">Simpan</button>`;
+            openModal('Tambah Item', html, action);
+        }
+
+        const saveItem = () => {
+            const newItem = {
+                id: generateId(),
+                code: document.getElementById('i_code').value,
+                category: document.getElementById('i_category').value,
+                name: document.getElementById('i_name').value,
+                buyPrice: Number(document.getElementById('i_buy').value),
+                sellPrice: Number(document.getElementById('i_sell').value),
+            };
+            db.items.push(newItem);
+            saveData();
+            closeModal();
+            nav('items'); // Refresh
+        }
+
+        const deleteItem = (id) => {
+            if(confirm('Hapus item ini?')) {
+                db.items = db.items.filter(x => x.id !== id);
+                saveData();
+                nav('items');
+            }
+        }
+
+        // 3. SUPPLIERS
+        const renderSuppliers = (container) => {
+            const tbody = db.suppliers.map(s => `
+                <tr class="hover:bg-gray-50 border-b">
+                    <td class="p-3">${s.company}</td>
+                    <td class="p-3">${s.contactName}</td>
+                    <td class="p-3">${s.category}</td>
+                    <td class="p-3">${s.phone}</td>
+                    <td class="p-3 text-right">
+                        <button onclick="deleteSupplier('${s.id}')" class="text-red-500"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex justify-between mb-4">
+                    <h3 class="text-lg font-bold">Data Supplier</h3>
+                    <button onclick="modalAddSupplier()" class="bg-green-600 text-white px-4 py-2 rounded"><i class="fas fa-plus"></i> Tambah Supplier</button>
+                </div>
+                <div class="bg-white rounded shadow overflow-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-100"><tr><th class="p-3">Perusahaan</th><th class="p-3">Kontak</th><th class="p-3">Kategori</th><th class="p-3">Telp</th><th class="p-3 text-right">Aksi</th></tr></thead>
+                        <tbody>${tbody}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        const modalAddSupplier = () => {
+            const html = `
+                <input id="s_company" placeholder="Nama Perusahaan" class="border p-2 rounded w-full mb-2">
+                <input id="s_contact" placeholder="Nama Kontak" class="border p-2 rounded w-full mb-2">
+                <input id="s_category" placeholder="Kategori Supply" class="border p-2 rounded w-full mb-2">
+                <input id="s_phone" placeholder="No Telepon" class="border p-2 rounded w-full mb-2">
+                <textarea id="s_address" placeholder="Alamat" class="border p-2 rounded w-full"></textarea>
+            `;
+            const action = `<button onclick="saveSupplier()" class="bg-green-600 text-white px-4 py-2 rounded">Simpan</button>`;
+            openModal('Tambah Supplier', html, action);
+        }
+
+        const saveSupplier = () => {
+            db.suppliers.push({
+                id: generateId(),
+                company: document.getElementById('s_company').value,
+                contactName: document.getElementById('s_contact').value,
+                category: document.getElementById('s_category').value,
+                phone: document.getElementById('s_phone').value,
+                address: document.getElementById('s_address').value
+            });
+            saveData();
+            closeModal();
+            nav('suppliers');
+        }
+        
+        const deleteSupplier = (id) => {
+             if(confirm('Hapus supplier?')) {
+                db.suppliers = db.suppliers.filter(x => x.id !== id);
+                saveData();
+                nav('suppliers');
+            }
+        }
+
+        // 4. CUSTOMERS & MACHINES
+        const renderCustomers = (container) => {
+            const tbody = db.customers.map(c => `
+                <tr class="hover:bg-gray-50 border-b">
+                    <td class="p-3">
+                        <div class="font-bold">${c.company || '-'}</div>
+                        <div class="text-xs text-gray-500">${c.name}</div>
+                    </td>
+                    <td class="p-3">${c.address}</td>
+                    <td class="p-3">
+                        <div class="text-xs bg-blue-100 text-blue-800 p-1 rounded inline-block">
+                            ${c.machineSN ? `SN: ${c.machineSN}<br>Type: ${c.machineType}<br>${c.machineKind}` : 'Tidak ada mesin'}
+                        </div>
+                    </td>
+                    <td class="p-3 text-right">
+                        <button onclick="deleteCustomer('${c.id}')" class="text-red-500"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex justify-between mb-4">
+                    <h3 class="text-lg font-bold">Pelanggan & Aset Mesin</h3>
+                    <button onclick="modalAddCustomer()" class="bg-indigo-600 text-white px-4 py-2 rounded"><i class="fas fa-plus"></i> Tambah Pelanggan</button>
+                </div>
+                <div class="bg-white rounded shadow overflow-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-100"><tr><th class="p-3">Pelanggan/Perusahaan</th><th class="p-3">Alamat</th><th class="p-3">Kepemilikan Mesin</th><th class="p-3 text-right">Aksi</th></tr></thead>
+                        <tbody>${tbody}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        const modalAddCustomer = () => {
+            const html = `
+                <h4 class="font-bold mb-2 text-sm text-gray-500">Info Dasar</h4>
+                <input id="c_name" placeholder="Nama User/PIC" class="border p-2 rounded w-full mb-2">
+                <input id="c_company" placeholder="Nama Perusahaan" class="border p-2 rounded w-full mb-2">
+                <textarea id="c_address" placeholder="Alamat Lengkap" class="border p-2 rounded w-full mb-2"></textarea>
+                
+                <h4 class="font-bold mb-2 mt-4 text-sm text-gray-500">Data Mesin (Opsional)</h4>
+                <div class="grid grid-cols-3 gap-2">
+                    <input id="c_sn" placeholder="Serial Number" class="border p-2 rounded w-full">
+                    <input id="c_type" placeholder="Tipe Unit" class="border p-2 rounded w-full">
+                    <input id="c_kind" placeholder="Jenis (e.g. HVAC)" class="border p-2 rounded w-full">
+                </div>
+            `;
+            const action = `<button onclick="saveCustomer()" class="bg-indigo-600 text-white px-4 py-2 rounded">Simpan</button>`;
+            openModal('Tambah Pelanggan', html, action);
+        }
+
+        const saveCustomer = () => {
+            db.customers.push({
+                id: generateId(),
+                name: document.getElementById('c_name').value,
+                company: document.getElementById('c_company').value,
+                address: document.getElementById('c_address').value,
+                machineSN: document.getElementById('c_sn').value,
+                machineType: document.getElementById('c_type').value,
+                machineKind: document.getElementById('c_kind').value,
+            });
+            saveData();
+            closeModal();
+            nav('customers');
+        }
+        
+        const deleteCustomer = (id) => {
+             if(confirm('Hapus pelanggan?')) {
+                db.customers = db.customers.filter(x => x.id !== id);
+                saveData();
+                nav('customers');
+            }
+        }
+
+        // 5. EMPLOYEES
+        const renderEmployees = (container) => {
+             const tbody = db.employees.map(e => `
+                <tr class="border-b">
+                    <td class="p-3">${e.name}</td>
+                    <td class="p-3">${e.skill}</td>
+                    <td class="p-3 text-right">${formatRupiah(e.salary)}</td>
+                    <td class="p-3 text-right"><button onclick="deleteEmp('${e.id}')" class="text-red-500"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+            
+            container.innerHTML = `
+                <div class="flex justify-between mb-4">
+                    <h3 class="text-lg font-bold">Data Karyawan</h3>
+                    <button onclick="modalAddEmp()" class="bg-teal-600 text-white px-4 py-2 rounded"><i class="fas fa-plus"></i> Tambah</button>
+                </div>
+                <div class="bg-white rounded shadow">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-100"><tr><th class="p-3">Nama</th><th class="p-3">Keahlian</th><th class="p-3 text-right">Gaji</th><th class="p-3 text-right">Aksi</th></tr></thead>
+                        <tbody>${tbody}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        const modalAddEmp = () => {
+            const html = `
+                <input id="e_name" placeholder="Nama Karyawan" class="border p-2 rounded w-full mb-2">
+                <input id="e_address" placeholder="Alamat" class="border p-2 rounded w-full mb-2">
+                <input id="e_skill" placeholder="Keahlian" class="border p-2 rounded w-full mb-2">
+                <input type="number" id="e_salary" placeholder="Gaji" class="border p-2 rounded w-full">
+            `;
+            const action = `<button onclick="saveEmp()" class="bg-teal-600 text-white px-4 py-2 rounded">Simpan</button>`;
+            openModal('Tambah Karyawan', html, action);
+        }
+
+        const saveEmp = () => {
+            db.employees.push({
+                id: generateId(),
+                name: document.getElementById('e_name').value,
+                address: document.getElementById('e_address').value,
+                skill: document.getElementById('e_skill').value,
+                salary: Number(document.getElementById('e_salary').value)
+            });
+            saveData();
+            closeModal();
+            nav('employees');
+        }
+        
+        const deleteEmp = (id) => {
+            db.employees = db.employees.filter(x => x.id !== id);
+            saveData();
+            nav('employees');
+        }
+
+
+        // 6. INVENTORY
+        const getStock = (itemId) => {
+            let stock = 0;
+            db.transactions.forEach(t => {
+                t.items.forEach(i => {
+                    if(i.id === itemId) {
+                        if(t.type === 'buy') stock += i.qty;
+                        if(t.type === 'sell') stock -= i.qty;
+                    }
+                });
+            });
+            return stock;
+        }
+
+        const renderInventory = (container) => {
+            const tbody = db.items.map(item => {
+                const stock = getStock(item.id);
+                return `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3 font-bold">${item.code}</td>
+                    <td class="p-3">${item.name}</td>
+                    <td class="p-3 text-center ${stock < 5 ? 'text-red-600 font-bold' : 'text-green-600'}">${stock}</td>
+                    <td class="p-3 text-right">${formatRupiah(item.buyPrice * stock)}</td>
+                </tr>`;
+            }).join('');
+
+            container.innerHTML = `
+                <h3 class="text-lg font-bold mb-4">Laporan Stok Gudang</h3>
+                <div class="bg-white rounded shadow overflow-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-100">
+                            <tr><th class="p-3">Kode</th><th class="p-3">Nama Barang</th><th class="p-3 text-center">Stok Saat Ini</th><th class="p-3 text-right">Nilai Aset</th></tr>
+                        </thead>
+                        <tbody>${tbody}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+
+        // 7. TRANSACTIONS (BUY/SELL)
+        let currentCart = [];
+        
+        const renderTransaction = (container, type) => {
+            currentCart = []; // Reset cart
+            const label = type === 'buy' ? 'Pembelian' : 'Penjualan';
+            const partnerLabel = type === 'buy' ? 'Supplier' : 'Pelanggan';
+            const partnerData = type === 'buy' ? db.suppliers : db.customers;
+
+            // Partner Select Options
+            const partnerOpts = partnerData.map(p => `<option value="${p.id}">${p.company || p.name}</option>`).join('');
+            
+            // Item Select Options (For Sell, show stock)
+            const itemOpts = db.items.map(i => {
+                const stock = getStock(i.id);
+                const price = type === 'buy' ? i.buyPrice : i.sellPrice;
+                return `<option value="${i.id}" data-price="${price}" data-stock="${stock}">${i.name} (Stok: ${stock}) - ${formatRupiah(price)}</option>`;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-6 h-full">
+                    <!-- Form Input -->
+                    <div class="w-full md:w-1/3 bg-white p-4 rounded shadow h-fit">
+                        <h4 class="font-bold mb-4 border-b pb-2">Input ${label}</h4>
+                        <div class="mb-3">
+                            <label class="text-xs font-bold text-gray-500">${partnerLabel}</label>
+                            <select id="trx_partner" class="w-full border p-2 rounded bg-gray-50">${partnerOpts}</select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-xs font-bold text-gray-500">Pilih Barang</label>
+                            <select id="trx_item" class="w-full border p-2 rounded bg-gray-50" onchange="updatePriceField('${type}')">
+                                <option value="">-- Pilih --</option>
+                                ${itemOpts}
+                            </select>
+                        </div>
+                        <div class="flex gap-2 mb-3">
+                            <div class="w-1/3">
+                                <label class="text-xs font-bold text-gray-500">Qty</label>
+                                <input type="number" id="trx_qty" value="1" min="1" class="w-full border p-2 rounded">
+                            </div>
+                            <div class="w-2/3">
+                                <label class="text-xs font-bold text-gray-500">Harga Satuan</label>
+                                <input type="number" id="trx_price" class="w-full border p-2 rounded bg-gray-100" readonly>
+                            </div>
+                        </div>
+                        <button onclick="addToCart('${type}')" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 font-bold mb-4">Tambah ke Daftar</button>
+
+                        <div id="cart_display" class="border-t pt-2">
+                            <!-- Cart items go here -->
+                            <p class="text-center text-gray-400 italic text-sm">Keranjang kosong</p>
+                        </div>
+                        
+                        <div class="mt-4 border-t pt-4">
+                            <div class="flex justify-between text-lg font-bold mb-4">
+                                <span>Total:</span>
+                                <span id="cart_total">Rp 0</span>
+                            </div>
+                            <button onclick="saveTransaction('${type}')" class="w-full bg-green-600 text-white py-3 rounded shadow hover:bg-green-700 font-bold">SIMPAN TRANSAKSI</button>
+                        </div>
+                    </div>
+
+                    <!-- History List -->
+                    <div class="w-full md:w-2/3 bg-white p-4 rounded shadow overflow-auto">
+                        <h4 class="font-bold mb-4 border-b pb-2">Riwayat ${label}</h4>
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="p-2 text-left">Tanggal</th>
+                                    <th class="p-2 text-left">${partnerLabel}</th>
+                                    <th class="p-2 text-right">Total</th>
+                                    <th class="p-2 text-center">Status</th>
+                                    <th class="p-2 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            renderTransactionHistory(type);
+        }
+
+        const updatePriceField = (type) => {
+            const select = document.getElementById('trx_item');
+            const price = select.options[select.selectedIndex].getAttribute('data-price');
+            document.getElementById('trx_price').value = price;
+        }
+
+        const addToCart = (type) => {
+            const itemSelect = document.getElementById('trx_item');
+            if(!itemSelect.value) return;
+            
+            const id = itemSelect.value;
+            const name = itemSelect.options[itemSelect.selectedIndex].text.split('(')[0];
+            const qty = Number(document.getElementById('trx_qty').value);
+            const price = Number(document.getElementById('trx_price').value);
+            const stock = Number(itemSelect.options[itemSelect.selectedIndex].getAttribute('data-stock'));
+
+            if(type === 'sell' && qty > stock) {
+                alert('Stok tidak mencukupi!');
+                return;
+            }
+
+            currentCart.push({ id, name, qty, price });
+            renderCart();
+        }
+
+        const renderCart = () => {
+            const div = document.getElementById('cart_display');
+            const totalEl = document.getElementById('cart_total');
+            let grandTotal = 0;
+            
+            if(currentCart.length === 0) {
+                div.innerHTML = '<p class="text-center text-gray-400 italic text-sm">Keranjang kosong</p>';
+                totalEl.innerText = formatRupiah(0);
+                return;
+            }
+
+            div.innerHTML = currentCart.map((item, idx) => {
+                grandTotal += item.qty * item.price;
+                return `
+                <div class="flex justify-between items-center text-sm mb-2 bg-gray-50 p-2 rounded">
+                    <div>
+                        <div class="font-bold">${item.name}</div>
+                        <div class="text-xs text-gray-500">${item.qty} x ${formatRupiah(item.price)}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold">${formatRupiah(item.qty * item.price)}</span>
+                        <button onclick="currentCart.splice(${idx},1); renderCart()" class="text-red-500"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+            
+            totalEl.innerText = formatRupiah(grandTotal);
+        }
+
+        const saveTransaction = (type) => {
+            if(currentCart.length === 0) return alert('Keranjang kosong');
+            
+            const partnerId = document.getElementById('trx_partner').value;
+            if(!partnerId) return alert('Pilih Supplier/Pelanggan');
+
+            const total = currentCart.reduce((acc, item) => acc + (item.qty * item.price), 0);
+            
+            const trx = {
+                id: generateId(),
+                date: new Date().toISOString(),
+                type: type, // 'buy' or 'sell'
+                partnerId: partnerId,
+                items: [...currentCart],
+                total: total,
+                paid: false,
+                docNumber: (type === 'sell' ? 'INV/' : 'PO/') + Date.now().toString().substr(-6)
+            };
+
+            db.transactions.push(trx);
+            saveData();
+            currentCart = [];
+            renderCart();
+            renderTransactionHistory(type);
+            alert('Transaksi Disimpan!');
+        }
+
+        const renderTransactionHistory = (type) => {
+            const tbody = document.getElementById('history_body');
+            const filtered = db.transactions.filter(t => t.type === type).sort((a,b) => new Date(b.date) - new Date(a.date));
+            
+            tbody.innerHTML = filtered.map(t => {
+                const partner = type === 'buy' 
+                    ? db.suppliers.find(s => s.id === t.partnerId)?.company 
+                    : db.customers.find(c => c.id === t.partnerId)?.company;
+
+                const statusClass = t.paid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800 cursor-pointer';
+                const statusText = t.paid ? 'Lunas' : 'Belum Bayar';
+                
+                let buttons = '';
+                if(type === 'sell') {
+                    buttons = `
+                        <button onclick="printDoc('${t.id}', 'invoice')" class="text-blue-600 mr-2" title="Invoice"><i class="fas fa-file-invoice"></i></button>
+                        <button onclick="printDoc('${t.id}', 'surat_jalan')" class="text-gray-600 mr-2" title="Surat Jalan"><i class="fas fa-truck-loading"></i></button>
+                        <button onclick="printDoc('${t.id}', 'quotation')" class="text-yellow-600" title="Quotation"><i class="fas fa-file-alt"></i></button>
+                    `;
+                }
+
+                return `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-2">${new Date(t.date).toLocaleDateString()}</td>
+                    <td class="p-2">${partner || 'Umum'} <br><span class="text-xs text-gray-500">${t.docNumber}</span></td>
+                    <td class="p-2 text-right font-bold">${formatRupiah(t.total)}</td>
+                    <td class="p-2 text-center">
+                        <span onclick="togglePayment('${t.id}', '${type}')" class="px-2 py-1 rounded text-xs font-bold ${statusClass}">${statusText}</span>
+                    </td>
+                    <td class="p-2 text-center">
+                        ${buttons}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        const togglePayment = (id, type) => {
+            const trx = db.transactions.find(t => t.id === id);
+            if(trx) {
+                trx.paid = !trx.paid;
+                saveData();
+                renderTransactionHistory(type);
+            }
+        }
+
+        // 8. PRINTING MODULE
+        const printDoc = (trxId, docType) => {
+            const trx = db.transactions.find(t => t.id === trxId);
+            const partner = db.customers.find(c => c.id === trx.partnerId);
+            const user = db.user;
+            
+            let title = '';
+            if(docType === 'invoice') title = 'INVOICE';
+            if(docType === 'surat_jalan') title = 'SURAT JALAN';
+            if(docType === 'quotation') title = 'QUOTATION / PENAWARAN';
+
+            const itemsHtml = trx.items.map((item, i) => `
+                <tr class="border-b">
+                    <td class="py-2 text-center">${i+1}</td>
+                    <td class="py-2">${item.name}</td>
+                    <td class="py-2 text-center">${item.qty}</td>
+                    ${docType !== 'surat_jalan' ? `<td class="py-2 text-right">${formatRupiah(item.price)}</td>` : ''}
+                    ${docType !== 'surat_jalan' ? `<td class="py-2 text-right font-bold">${formatRupiah(item.qty*item.price)}</td>` : ''}
+                </tr>
+            `).join('');
+
+            const headerHtml = docType !== 'surat_jalan' ? 
+                `<th class="text-right py-2">Harga</th><th class="text-right py-2">Total</th>` : '';
+
+            const totalHtml = docType !== 'surat_jalan' ? `
+                <div class="flex justify-end mt-4">
+                    <div class="w-1/2 text-right">
+                        <div class="text-xl font-bold">Total: ${formatRupiah(trx.total)}</div>
+                        <div class="text-sm mt-2 text-gray-600">Status: ${trx.paid ? 'LUNAS' : 'BELUM LUNAS'}</div>
+                    </div>
+                </div>
+            ` : '';
+
+            const printHtml = `
+                <div class="max-w-4xl mx-auto p-8 border bg-white text-black font-serif">
+                    <div class="flex justify-between items-start mb-8 border-b pb-4">
+                        <div>
+                            <h1 class="text-2xl font-bold uppercase">${user.company}</h1>
+                            <p>${user.address}</p>
+                            <p class="text-sm text-gray-500">Tel: 021-XXXXX</p>
+                        </div>
+                        <div class="text-right">
+                            <h2 class="text-3xl font-bold text-gray-800">${title}</h2>
+                            <p class="font-mono mt-2">#${trx.docNumber}</p>
+                            <p class="text-sm text-gray-500">${new Date(trx.date).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <p class="font-bold text-gray-600 text-sm">KEPADA YTH:</p>
+                        <h3 class="font-bold text-xl">${partner ? partner.company : 'Customer Umum'}</h3>
+                        <p>${partner ? partner.address : ''}</p>
+                        <p>${partner && partner.machineSN ? `Mesin: ${partner.machineType} (SN: ${partner.machineSN})` : ''}</p>
+                    </div>
+
+                    <table class="w-full mb-8">
+                        <thead class="border-b-2 border-black">
+                            <tr>
+                                <th class="text-center py-2 w-12">No</th>
+                                <th class="text-left py-2">Deskripsi Barang</th>
+                                <th class="text-center py-2">Qty</th>
+                                ${headerHtml}
+                            </tr>
+                        </thead>
+                        <tbody>${itemsHtml}</tbody>
+                    </table>
+
+                    ${totalHtml}
+
+                    <div class="mt-12 flex justify-between text-center pt-8">
+                        <div class="w-1/3">
+                            <p class="mb-16">Penerima</p>
+                            <div class="border-t border-black w-2/3 mx-auto"></div>
+                        </div>
+                        <div class="w-1/3">
+                            <p class="mb-16">Hormat Kami,</p>
+                            <div class="border-t border-black w-2/3 mx-auto"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4 no-print">
+                    <button onclick="window.print()" class="bg-blue-600 text-white px-6 py-2 rounded shadow">Cetak Sekarang</button>
+                    <button onclick="closePrint()" class="bg-gray-500 text-white px-6 py-2 rounded ml-2">Tutup</button>
+                </div>
+            `;
+
+            const printArea = document.getElementById('print-area');
+            printArea.innerHTML = printHtml;
+            printArea.classList.remove('hidden');
+        }
+
+        const closePrint = () => {
+            document.getElementById('print-area').classList.add('hidden');
+        }
+
+        // 9. MANUFACTURING
+        let mfgItems = [];
+        const renderManufacturing = (container) => {
+            const itemOpts = db.items.map(i => `<option value="${i.id}" data-price="${i.buyPrice}">${i.name} (${formatRupiah(i.buyPrice)})</option>`).join('');
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded shadow">
+                        <h3 class="font-bold mb-4">Input Produksi (Bill of Materials)</h3>
+                        <div class="flex gap-2 mb-2">
+                            <select id="mfg_item" class="border p-2 rounded w-full bg-gray-50">${itemOpts}</select>
+                            <input type="number" id="mfg_qty" placeholder="Qty" class="border p-2 rounded w-24">
+                            <button onclick="addMfgItem()" class="bg-blue-600 text-white px-4 rounded"><i class="fas fa-plus"></i></button>
+                        </div>
+                        <ul id="mfg_list" class="my-4 space-y-2 border-t pt-2"></ul>
+                        
+                        <div class="flex justify-between font-bold text-lg border-t pt-2 mt-2">
+                            <span>Total Biaya Produksi:</span>
+                            <span id="mfg_total">Rp 0</span>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t">
+                             <h4 class="text-sm font-bold mb-2">Simpan Hasil Produksi ke Master Barang</h4>
+                             <input id="new_prod_name" placeholder="Nama Produk Jadi" class="border p-2 w-full mb-2">
+                             <div class="flex gap-2">
+                                <input id="new_prod_sell" type="number" placeholder="Harga Jual" class="border p-2 w-1/2">
+                                <button onclick="saveManufacturing()" class="bg-green-600 text-white px-4 py-2 w-1/2 rounded font-bold">Produksi</button>
+                             </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded shadow">
+                        <h3 class="font-bold mb-4">Riwayat Produksi</h3>
+                        <div class="text-sm text-gray-500">Fitur log produksi akan tampil disini. (Data barang hasil produksi otomatis masuk ke Master Barang)</div>
+                    </div>
+                </div>
+            `;
+            mfgItems = []; // reset
+        }
+
+        const addMfgItem = () => {
+            const select = document.getElementById('mfg_item');
+            const qty = Number(document.getElementById('mfg_qty').value);
+            const price = Number(select.options[select.selectedIndex].getAttribute('data-price'));
+            const name = select.options[select.selectedIndex].text;
+            
+            if(qty > 0) {
+                mfgItems.push({ name, qty, price });
+                renderMfgList();
+            }
+        }
+
+        const renderMfgList = () => {
+            const list = document.getElementById('mfg_list');
+            let total = 0;
+            list.innerHTML = mfgItems.map((item, idx) => {
+                total += item.qty * item.price;
+                return `<li class="flex justify-between text-sm bg-gray-50 p-2 rounded">
+                    <span>${item.name} x ${item.qty}</span>
+                    <span>${formatRupiah(item.qty * item.price)}</span>
+                </li>`;
+            }).join('');
+            document.getElementById('mfg_total').innerText = formatRupiah(total);
+        }
+
+        const saveManufacturing = () => {
+            if(mfgItems.length === 0) return alert("Bahan belum dipilih");
+            const name = document.getElementById('new_prod_name').value;
+            if(!name) return alert("Isi nama produk jadi");
+            
+            const cost = mfgItems.reduce((a,b) => a + (b.qty * b.price), 0);
+            const sell = Number(document.getElementById('new_prod_sell').value) || cost;
+
+            // Add to Items
+            db.items.push({
+                id: generateId(),
+                code: 'MFG-' + Date.now().toString().substr(-4),
+                category: 'Produksi',
+                name: name,
+                buyPrice: cost, // Cost of production is the buyPrice
+                sellPrice: sell
+            });
+
+            // Reduce stock of raw materials (Simulated transaction)
+            const trx = {
+                id: generateId(),
+                date: new Date().toISOString(),
+                type: 'sell', // Sell internal to reduce stock
+                partnerId: 'INTERNAL',
+                items: mfgItems.map(m => {
+                     // Find ID by matching name (simplified logic)
+                     const found = db.items.find(i => m.name.includes(i.name)); 
+                     return { id: found ? found.id : 'unknown', qty: m.qty, price: 0 }
+                }),
+                total: 0,
+                paid: true,
+                docNumber: 'MFG-USE'
+            };
+            db.transactions.push(trx);
+            
+            saveData();
+            alert('Produksi Berhasil Disimpan & Stok Bahan Dikurangi');
+            nav('items');
+        }
+
+        // 10. PROJECTS (UPDATED - FULL CRUD)
+        window.tempProjItems = []; // Temporary items storage for form
+        
+        const renderProjects = (container) => {
+            if(!db.projects) db.projects = [];
+            
+            // Initial View: List of Projects
+            container.innerHTML = `
+                <div id="proj-list-view">
+                    <div class="flex justify-between mb-4">
+                        <h3 class="text-lg font-bold">Daftar Proyek & Estimasi</h3>
+                        <button onclick="showProjectForm()" class="bg-purple-600 text-white px-4 py-2 rounded font-bold"><i class="fas fa-plus"></i> Tambah Proyek</button>
+                    </div>
+                    <div class="bg-white rounded shadow overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="p-3">Nama Proyek</th>
+                                    <th class="p-3">Tanggal</th>
+                                    <th class="p-3 text-right">Total Biaya</th>
+                                    <th class="p-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="proj_list_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Form View (Hidden by default) -->
+                <div id="proj-form-view" class="hidden">
+                    <div class="bg-white p-6 rounded shadow max-w-4xl mx-auto">
+                        <div class="flex justify-between items-center mb-4 border-b pb-2">
+                            <h3 class="font-bold text-xl" id="proj_form_title">Input Proyek Baru</h3>
+                            <button onclick="cancelProjectForm()" class="text-gray-500 hover:text-red-500"><i class="fas fa-times"></i> Tutup</button>
+                        </div>
+                        
+                        <input type="hidden" id="proj_id">
+                        <div class="mb-4">
+                            <label class="block font-bold text-sm text-gray-600">Nama Proyek</label>
+                            <input id="proj_name" class="w-full border p-2 rounded" placeholder="Contoh: Renovasi Kantor A">
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded mb-4">
+                            <h4 class="font-bold text-sm mb-2">Tambahkan Item Biaya / Material</h4>
+                            <div class="flex gap-2">
+                                <select id="proj_item_select" class="border p-2 rounded w-full">
+                                    ${db.items.map(i => `<option value="${i.id}" data-price="${i.buyPrice}">${i.name} (${formatRupiah(i.buyPrice)})</option>`).join('')}
+                                </select>
+                                <input type="number" id="proj_item_qty" placeholder="Qty" value="1" class="border p-2 rounded w-24">
+                                <button onclick="addProjectItem()" class="bg-blue-600 text-white px-4 rounded font-bold">Tambah</button>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-sm mb-4">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="text-left p-2">Item</th>
+                                    <th class="text-right p-2">Qty</th>
+                                    <th class="text-right p-2">Harga</th>
+                                    <th class="text-right p-2">Subtotal</th>
+                                    <th class="text-center p-2">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="proj_items_body"></tbody>
+                        </table>
+                        
+                        <div class="flex justify-end font-bold text-2xl border-t pt-4 mt-4 text-purple-700">
+                            Total: <span id="proj_form_total" class="ml-2">Rp 0</span>
+                        </div>
+
+                        <div class="mt-6 flex justify-end gap-2">
+                            <button onclick="cancelProjectForm()" class="bg-gray-300 text-gray-800 px-6 py-2 rounded font-bold">Batal</button>
+                            <button onclick="saveProject()" class="bg-green-600 text-white px-6 py-2 rounded font-bold">SIMPAN PROYEK</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderProjectList();
+        }
+
+        window.renderProjectList = () => {
+            const tbody = document.getElementById('proj_list_body');
+            if(!db.projects.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada proyek tersimpan</td></tr>';
+                return;
+            }
+            tbody.innerHTML = db.projects.map(p => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3 font-bold">${p.name}</td>
+                    <td class="p-3 text-sm text-gray-500">${new Date(p.date).toLocaleDateString()}</td>
+                    <td class="p-3 text-right font-bold text-purple-700">${formatRupiah(p.totalCost)}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="editProject('${p.id}')" class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs mr-2"><i class="fas fa-edit"></i> Edit</button>
+                        <button onclick="deleteProject('${p.id}')" class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs"><i class="fas fa-trash"></i> Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.showProjectForm = () => {
+            document.getElementById('proj-list-view').classList.add('hidden');
+            document.getElementById('proj-form-view').classList.remove('hidden');
+            document.getElementById('proj_form_title').innerText = 'Input Proyek Baru';
+            document.getElementById('proj_id').value = '';
+            document.getElementById('proj_name').value = '';
+            window.tempProjItems = [];
+            renderProjectItems();
+        }
+
+        window.cancelProjectForm = () => {
+            document.getElementById('proj-list-view').classList.remove('hidden');
+            document.getElementById('proj-form-view').classList.add('hidden');
+        }
+
+        window.addProjectItem = () => {
+            const select = document.getElementById('proj_item_select');
+            const qty = Number(document.getElementById('proj_item_qty').value);
+            const price = Number(select.options[select.selectedIndex].getAttribute('data-price'));
+            const name = select.options[select.selectedIndex].text.split('(')[0].trim();
+
+            window.tempProjItems.push({ name, qty, price });
+            renderProjectItems();
+        }
+
+        window.renderProjectItems = () => {
+            const tbody = document.getElementById('proj_items_body');
+            let total = 0;
+            tbody.innerHTML = window.tempProjItems.map((item, i) => {
+                const subtotal = item.qty * item.price;
+                total += subtotal;
+                return `
+                    <tr class="border-b">
+                        <td class="p-2">${item.name}</td>
+                        <td class="p-2 text-right">${item.qty}</td>
+                        <td class="p-2 text-right">${formatRupiah(item.price)}</td>
+                        <td class="p-2 text-right">${formatRupiah(subtotal)}</td>
+                        <td class="p-2 text-center"><button onclick="window.tempProjItems.splice(${i},1); renderProjectItems()" class="text-red-500">x</button></td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('proj_form_total').innerText = formatRupiah(total);
+        }
+
+        window.saveProject = () => {
+            const name = document.getElementById('proj_name').value;
+            if(!name) return alert('Nama proyek harus diisi');
+            if(window.tempProjItems.length === 0) return alert('Belum ada item biaya');
+
+            const totalCost = window.tempProjItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
+            const id = document.getElementById('proj_id').value;
+
+            if(id) {
+                // Edit existing
+                const index = db.projects.findIndex(p => p.id === id);
+                if(index !== -1) {
+                    db.projects[index] = { ...db.projects[index], name, items: [...window.tempProjItems], totalCost };
+                }
+            } else {
+                // New
+                db.projects.push({
+                    id: generateId(),
+                    date: new Date().toISOString(),
+                    name,
+                    items: [...window.tempProjItems],
+                    totalCost
+                });
+            }
+
+            saveData();
+            cancelProjectForm();
+            renderProjectList();
+        }
+
+        window.editProject = (id) => {
+            const proj = db.projects.find(p => p.id === id);
+            if(!proj) return;
+
+            showProjectForm();
+            document.getElementById('proj_form_title').innerText = 'Edit Proyek';
+            document.getElementById('proj_id').value = proj.id;
+            document.getElementById('proj_name').value = proj.name;
+            window.tempProjItems = [...proj.items];
+            renderProjectItems();
+        }
+
+        window.deleteProject = (id) => {
+            if(confirm('Hapus data proyek ini?')) {
+                db.projects = db.projects.filter(p => p.id !== id);
+                saveData();
+                renderProjectList();
+            }
+        }
+
+        // 11. HVAC SERVICE & SCHEDULE
+        const renderHVAC = (container) => {
+             const customersOpts = db.customers.map(c => `<option value="${c.id}">${c.company} - ${c.machineSN || 'No Machine'}</option>`).join('');
+             
+             container.innerHTML = `
+                <div class="bg-white p-6 rounded shadow max-w-lg mx-auto">
+                    <h3 class="font-bold mb-4 text-xl border-b pb-2">Formulir Service HVAC</h3>
+                    
+                    <label class="block text-sm font-bold mb-1">Pelanggan</label>
+                    <select id="svc_cust" class="w-full border p-2 rounded mb-3" onchange="fillMachineInfo()"><option value="">-- Pilih --</option>${customersOpts}</select>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-3">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Serial Mesin</label>
+                            <input id="svc_sn" class="w-full border p-2 rounded bg-gray-100" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Tipe Mesin</label>
+                            <input id="svc_type" class="w-full border p-2 rounded bg-gray-100" readonly>
+                        </div>
+                    </div>
+
+                    <label class="block text-sm font-bold mb-1">Keluhan / Catatan</label>
+                    <textarea id="svc_note" class="w-full border p-2 rounded mb-4 h-24"></textarea>
+
+                    <button onclick="printServiceForm()" class="w-full bg-blue-600 text-white py-3 rounded font-bold hover:bg-blue-700"><i class="fas fa-print"></i> Cetak Form Service</button>
+                </div>
+             `;
+        }
+
+        window.fillMachineInfo = () => {
+            const id = document.getElementById('svc_cust').value;
+            const c = db.customers.find(x => x.id === id);
+            if(c) {
+                document.getElementById('svc_sn').value = c.machineSN || '-';
+                document.getElementById('svc_type').value = c.machineType || '-';
+            }
+        }
+
+        window.printServiceForm = () => {
+            const id = document.getElementById('svc_cust').value;
+            if(!id) return alert('Pilih Pelanggan');
+            const c = db.customers.find(x => x.id === id);
+            const note = document.getElementById('svc_note').value;
+            
+            const html = `
+                <div class="bg-white p-8 max-w-2xl mx-auto border border-black font-sans">
+                    <div class="text-center border-b-2 border-black pb-4 mb-6">
+                        <h1 class="text-2xl font-bold">FORMULIR SERVICE HVAC</h1>
+                        <p>${db.user.company}</p>
+                    </div>
+                    <table class="w-full mb-6">
+                        <tr><td class="font-bold py-2 w-1/3">Tanggal:</td><td>${new Date().toLocaleDateString()}</td></tr>
+                        <tr><td class="font-bold py-2">Pelanggan:</td><td>${c.company} (${c.name})</td></tr>
+                        <tr><td class="font-bold py-2">Alamat:</td><td>${c.address}</td></tr>
+                        <tr><td class="font-bold py-2">Serial Mesin:</td><td>${c.machineSN || '-'}</td></tr>
+                        <tr><td class="font-bold py-2">Tipe Mesin:</td><td>${c.machineType || '-'}</td></tr>
+                    </table>
+                    
+                    <div class="border border-black p-4 h-48 mb-6">
+                        <h3 class="font-bold underline mb-2">Keluhan / Pekerjaan:</h3>
+                        <p>${note}</p>
+                    </div>
+
+                    <div class="flex justify-between mt-12 text-center">
+                        <div class="w-1/3">
+                            <p class="mb-16">Teknisi</p>
+                            <div class="border-t border-black"></div>
+                        </div>
+                        <div class="w-1/3">
+                            <p class="mb-16">Pelanggan</p>
+                            <div class="border-t border-black"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4 no-print">
+                    <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded">Print</button>
+                    <button onclick="closePrint()" class="bg-gray-500 text-white px-4 py-2 rounded">Close</button>
+                </div>
+            `;
+            const area = document.getElementById('print-area');
+            area.innerHTML = html;
+            area.classList.remove('hidden');
+        }
+
+        const renderSchedule = (container) => {
+             const html = `
+                <div class="bg-white p-6 rounded shadow">
+                    <h3 class="font-bold text-lg mb-4">Jadwal Service</h3>
+                    <div class="flex gap-4 mb-4">
+                        <input type="date" id="sch_date" class="border p-2 rounded">
+                        <select id="sch_cust" class="border p-2 rounded"><option>Pilih Pelanggan</option>${db.customers.map(c=>`<option value="${c.company}">${c.company}</option>`).join('')}</select>
+                        <input id="sch_note" placeholder="Keluhan" class="border p-2 rounded flex-grow">
+                        <button onclick="addSchedule()" class="bg-blue-600 text-white px-4 rounded">Simpan</button>
+                    </div>
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-100"><tr><th class="p-3">Tanggal</th><th class="p-3">Pelanggan</th><th class="p-3">Keluhan</th><th class="p-3">Aksi</th></tr></thead>
+                        <tbody id="sch_body"></tbody>
+                    </table>
+                </div>
+             `;
+             container.innerHTML = html;
+             renderScheduleList();
+        }
+
+        window.addSchedule = () => {
+            db.schedules.push({
+                id: generateId(),
+                date: document.getElementById('sch_date').value,
+                cust: document.getElementById('sch_cust').value,
+                note: document.getElementById('sch_note').value
+            });
+            saveData();
+            renderScheduleList();
+        }
+
+        window.renderScheduleList = () => {
+            const tbody = document.getElementById('sch_body');
+            if(!tbody) return;
+            tbody.innerHTML = db.schedules.map((s,i) => `
+                <tr class="border-b">
+                    <td class="p-3">${s.date}</td>
+                    <td class="p-3">${s.cust}</td>
+                    <td class="p-3">${s.note}</td>
+                    <td class="p-3"><button onclick="db.schedules.splice(${i},1); saveData(); renderScheduleList()" class="text-red-500">x</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // 12. REPORTS & PROFILE (UPDATED WITH DATE FILTER AND PRINT)
+        const renderReports = (container) => {
+             // Default UI Structure
+             container.innerHTML = `
+                <div class="bg-white p-6 rounded shadow mb-6 no-print">
+                    <h3 class="font-bold text-lg mb-4">Filter Laporan Keuangan</h3>
+                    <div class="flex gap-4 items-end flex-wrap">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-600">Dari Tanggal</label>
+                            <input type="date" id="rep_start" class="border p-2 rounded">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-600">Sampai Tanggal</label>
+                            <input type="date" id="rep_end" class="border p-2 rounded">
+                        </div>
+                        <button onclick="updateReportView()" class="bg-blue-600 text-white px-4 py-2 rounded font-bold"><i class="fas fa-filter"></i> Tampilkan</button>
+                        <button onclick="printFinancialReport()" class="bg-gray-700 text-white px-4 py-2 rounded font-bold"><i class="fas fa-print"></i> Cetak Laporan</button>
+                    </div>
+                </div>
+
+                <div id="report_content">
+                    <!-- Dynamic Content -->
+                </div>
+             `;
+             
+             // Set default dates (Current Month)
+             const date = new Date();
+             const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+             const today = new Date();
+             
+             // Format date to YYYY-MM-DD for input value
+             const formatDate = (d) => d.toISOString().split('T')[0];
+             
+             document.getElementById('rep_start').value = formatDate(firstDay);
+             document.getElementById('rep_end').value = formatDate(today);
+
+             updateReportView();
+        }
+
+        window.updateReportView = () => {
+             const start = document.getElementById('rep_start').value;
+             const end = document.getElementById('rep_end').value;
+             
+             if(!start || !end) return;
+
+             const startDate = new Date(start);
+             const endDate = new Date(end);
+             endDate.setHours(23,59,59); // Include the whole end day
+
+             // Filter Transactions
+             const filtered = db.transactions.filter(t => {
+                 const tDate = new Date(t.date);
+                 return tDate >= startDate && tDate <= endDate;
+             });
+
+             const totalSales = filtered.filter(t => t.type === 'sell').reduce((sum, t) => sum + t.total, 0);
+             const totalBuy = filtered.filter(t => t.type === 'buy').reduce((sum, t) => sum + t.total, 0);
+             const piutang = filtered.filter(t => t.type === 'sell' && !t.paid).reduce((sum, t) => sum + t.total, 0);
+             const hutang = filtered.filter(t => t.type === 'buy' && !t.paid).reduce((sum, t) => sum + t.total, 0);
+
+             const content = document.getElementById('report_content');
+             content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Laporan Laba Rugi -->
+                    <div class="bg-white p-6 rounded shadow border-t-4 border-green-500">
+                        <h3 class="text-gray-800 font-bold text-lg mb-4 border-b pb-2">Laporan Laba Rugi (Periode Ini)</h3>
+                        <div class="flex justify-between py-2">
+                            <span class="text-gray-600">Total Penjualan</span>
+                            <span class="font-bold text-gray-800">${formatRupiah(totalSales)}</span>
+                        </div>
+                        <div class="flex justify-between py-2">
+                            <span class="text-gray-600">Total Pembelian (HPP)</span>
+                            <span class="font-bold text-red-600">(${formatRupiah(totalBuy)})</span>
+                        </div>
+                        <div class="flex justify-between py-3 border-t mt-2 text-xl font-bold bg-gray-50 px-2 -mx-2">
+                            <span>Laba/Rugi Bersih</span>
+                            <span class="${totalSales - totalBuy >= 0 ? 'text-green-600' : 'text-red-600'}">${formatRupiah(totalSales - totalBuy)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Laporan Neraca (Hutang Piutang) -->
+                    <div class="bg-white p-6 rounded shadow border-t-4 border-orange-500">
+                        <h3 class="text-gray-800 font-bold text-lg mb-4 border-b pb-2">Laporan Hutang & Piutang (Periode Ini)</h3>
+                        <div class="mb-4">
+                            <p class="text-sm text-gray-500 mb-1">Piutang Dagang (Tagihan ke Pelanggan)</p>
+                            <p class="text-2xl font-bold text-blue-600">${formatRupiah(piutang)}</p>
+                            <p class="text-xs text-gray-400 mt-1">Total nilai transaksi penjualan yang belum dibayar lunas.</p>
+                        </div>
+                        <div class="border-t pt-4">
+                            <p class="text-sm text-gray-500 mb-1">Hutang Dagang (Tagihan ke Supplier)</p>
+                            <p class="text-2xl font-bold text-red-600">${formatRupiah(hutang)}</p>
+                             <p class="text-xs text-gray-400 mt-1">Total nilai transaksi pembelian yang belum dibayar lunas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Transaksi Table -->
+                 <div class="bg-white p-6 rounded shadow">
+                    <h3 class="font-bold text-lg mb-4">Rincian Transaksi (${start} s/d ${end})</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="p-3">Tanggal</th>
+                                    <th class="p-3">No. Dok</th>
+                                    <th class="p-3">Tipe</th>
+                                    <th class="p-3">Ket</th>
+                                    <th class="p-3 text-right">Nilai</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filtered.map(t => `
+                                    <tr class="border-b hover:bg-gray-50">
+                                        <td class="p-3">${new Date(t.date).toLocaleDateString()}</td>
+                                        <td class="p-3 font-mono text-xs">${t.docNumber}</td>
+                                        <td class="p-3"><span class="px-2 py-1 rounded text-xs font-bold ${t.type==='sell'?'bg-blue-100 text-blue-800':'bg-yellow-100 text-yellow-800'}">${t.type==='sell'?'PENJUALAN':'PEMBELIAN'}</span></td>
+                                        <td class="p-3">${t.partnerId === 'INTERNAL' ? 'Internal/Produksi' : (t.type==='sell'?'Pelanggan':'Supplier')}</td>
+                                        <td class="p-3 text-right font-bold">${formatRupiah(t.total)}</td>
+                                    </tr>
+                                `).join('')}
+                                ${filtered.length === 0 ? '<tr><td colspan="5" class="p-4 text-center text-gray-500">Tidak ada transaksi pada periode ini</td></tr>' : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                 </div>
+             `;
+        }
+        
+        window.printFinancialReport = () => {
+             const start = document.getElementById('rep_start').value;
+             const end = document.getElementById('rep_end').value;
+             const content = document.getElementById('report_content').innerHTML;
+             const user = db.user;
+
+             const html = `
+                <div class="bg-white p-8 max-w-4xl mx-auto font-sans">
+                    <div class="text-center border-b-2 border-black pb-4 mb-6">
+                        <h1 class="text-2xl font-bold uppercase">${user.company}</h1>
+                        <p>${user.address}</p>
+                        <h2 class="text-xl font-bold mt-4">LAPORAN KEUANGAN</h2>
+                        <p class="text-sm">Periode: ${start} s/d ${end}</p>
+                    </div>
+                    ${content}
+                    <div class="mt-8 text-right text-xs text-gray-500">Dicetak pada: ${new Date().toLocaleString()}</div>
+                </div>
+                <div class="text-center mt-4 no-print">
+                    <button onclick="window.print()" class="bg-blue-600 text-white px-6 py-2 rounded">Cetak / Simpan PDF</button>
+                    <button onclick="closePrint()" class="bg-gray-500 text-white px-6 py-2 rounded ml-2">Tutup</button>
+                </div>
+             `;
+             
+             const area = document.getElementById('print-area');
+             area.innerHTML = html;
+             area.classList.remove('hidden');
+        }
+
+        const renderProfile = (container) => {
+            container.innerHTML = `
+                <div class="bg-white p-6 rounded shadow max-w-lg">
+                    <h3 class="font-bold text-xl mb-4">Pengaturan Profil Perusahaan (Admin)</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-bold">Nama Perusahaan</label>
+                            <input id="p_comp" value="${db.user.company}" class="border p-2 w-full rounded">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-bold">Nama Administrator</label>
+                            <input id="p_name" value="${db.user.name}" class="border p-2 w-full rounded">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-bold">Alamat Perusahaan (Untuk Kop Surat)</label>
+                            <textarea id="p_addr" class="border p-2 w-full rounded">${db.user.address}</textarea>
+                        </div>
+                        <button onclick="saveProfile()" class="bg-blue-600 text-white px-4 py-2 rounded">Simpan Profil</button>
+                        <hr class="my-4">
+                        <button onclick="resetData()" class="bg-red-600 text-white px-4 py-2 rounded text-sm">Reset Semua Data (Bahaya)</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.saveProfile = () => {
+            db.user.company = document.getElementById('p_comp').value;
+            db.user.name = document.getElementById('p_name').value;
+            db.user.address = document.getElementById('p_addr').value;
+            saveData();
+            alert('Profil disimpan');
+            document.getElementById('user-display').innerText = db.user.name;
+        }
+
+        window.resetData = () => {
+            if(confirm("Yakin ingin menghapus SELURUH DATA? Tindakan ini tidak bisa dibatalkan.")) {
+                localStorage.removeItem(DB_KEY);
+                location.reload();
+            }
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            loadData();
+            document.getElementById('user-display').innerText = db.user.name;
+            nav('dashboard');
+        };
+	// --- SISTEM AUTENTIKASI ---
+
+// Fungsi yang dijalankan otomatis saat halaman dimuat
+const initApp = () => {
+    loadData();
+    const session = localStorage.getItem('ERP_LOGGED_IN');
+    
+    if (session) {
+        // Jika sudah login, sembunyikan layar login dan tampilkan dashboard
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('user-display').innerText = session;
+        nav('dashboard');
+    } else {
+        // Jika belum login, pastikan layar login muncul
+        document.getElementById('login-screen').classList.remove('hidden');
+    }
+}
+
+const prosesLogin = () => {
+    const userInput = document.getElementById('username').value;
+    const passInput = document.getElementById('password').value;
+
+    // Validasi sederhana (Ganti sesuai kebutuhan)
+    if (userInput === 'admin' && passInput === '1234') {
+        localStorage.setItem('ERP_LOGGED_IN', 'Administrator');
+        alert('Login Berhasil!');
+        initApp(); // Refresh status tampilan
+    } else {
+        alert('Username atau Password salah! (Gunakan admin/1234)');
+    }
+}
+
+const prosesLogout = () => {
+    if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
+        localStorage.removeItem('ERP_LOGGED_IN');
+        location.reload(); // Refresh halaman untuk reset semua state
+    }
+}
+
+// Ganti pemanggilan window.onload Anda menjadi:
+window.onload = initApp;
+    </script>
+</body>
+</html>
